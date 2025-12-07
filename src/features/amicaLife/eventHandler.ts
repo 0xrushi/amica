@@ -36,6 +36,7 @@ export const basedPrompt = {
 
 export type AmicaLifeEvents = {
   events: string;
+  animation?: string;
 };
 
 // Define a constant for max subconcious storage tokens
@@ -54,20 +55,25 @@ let previousAnimation = "";
 
 // Handles the VRM animation event.
 
-async function handleVRMAnimationEvent(viewer: Viewer, amicaLife: AmicaLife) {
-  let randomAnimation;
-  do {
-    randomAnimation = animationList[Math.floor(Math.random() * animationList.length)];
-  } while (basename(randomAnimation) === previousAnimation);
+async function handleVRMAnimationEvent(viewer: Viewer, amicaLife: AmicaLife, specifiedAnimation?: string) {
+  let selectedAnimation = specifiedAnimation;
+
+  if (!selectedAnimation) {
+    let randomAnimation;
+    do {
+      randomAnimation = animationList[Math.floor(Math.random() * animationList.length)];
+    } while (basename(randomAnimation) === previousAnimation);
+    selectedAnimation = randomAnimation;
+  }
 
   // Store the current animation as the previous one for the next call
-  previousAnimation = basename(randomAnimation);
+  previousAnimation = basename(selectedAnimation);
   // removed for staging logs.
   //console.log("Handling idle event (animation):", previousAnimation);
 
   try {
     if (viewer) {
-      const animation = await loadVRMAnimation(randomAnimation);
+      const animation = await loadVRMAnimation(selectedAnimation);
       if (!animation) {
         throw new Error("Loading animation failed");
       }
@@ -177,7 +183,7 @@ export async function handleSubconsciousEvent(
         .map((emotion) => `[${emotion}]`)
         .join(", ")}:`,
       thirdStepPrompt,
-      chat,
+      null,
     );
 
     // Removed for staging logs.
@@ -266,7 +272,7 @@ export async function handleIdleEvent(
 
   switch (event.events) {
     case "VRMA":
-      await handleVRMAnimationEvent(viewer, amicaLife);
+      await handleVRMAnimationEvent(viewer, amicaLife, event.animation);
       break;
     case "Subconcious":
       await handleSubconsciousEvent(chat, amicaLife);

@@ -4,7 +4,25 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, './../public');
 
-const bgImages = fg.globSync(ROOT+"/bg/**/bg-*.jpg", {dot: true}).map((p) => p.split(ROOT)[1]);
+// Collect background images. Historically we only included jpgs named bg-*.jpg.
+// Expand to include png/jpeg/webp and files that end with *_bg.<ext>, while
+// excluding any thumb-* files which are used for previews.
+const allBg = fg
+  .globSync(`${ROOT}/bg/**/*.{jpg,jpeg,png,webp}`, { dot: true })
+  .map((p) => p.split(ROOT)[1]);
+
+const pathLib = require('path');
+const bgImages = allBg.filter((rel) => {
+  const base = pathLib.basename(rel).toLowerCase();
+  if (base.startsWith('thumb-')) return false;
+  if (base.startsWith('bg-')) return true;
+  return (
+    base.endsWith('_bg.jpg') ||
+    base.endsWith('_bg.jpeg') ||
+    base.endsWith('_bg.png') ||
+    base.endsWith('_bg.webp')
+  );
+});
 const vrmList = fg.globSync(ROOT+"/vrm/**/*.vrm", {dot: true}).map((p) => p.split(ROOT)[1]);
 const speechT5SpeakerEmbeddingsList = fg.globSync(ROOT+"/speecht5_speaker_embeddings/**/*.bin", {dot: true}).map((p) => p.split(ROOT)[1]);
 const animationList = [].concat(

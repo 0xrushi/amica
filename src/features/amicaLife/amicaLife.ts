@@ -127,9 +127,45 @@ export class AmicaLife {
 
   // Function to check message from user
   public receiveMessageFromUser(message: string) {
-    if (message.toLowerCase().includes('news')) {
+    const lower = message.toLowerCase();
+
+    // Trigger news function call if user asks for news
+    if (lower.includes('news')) {
       console.log("Triggering news function call.");
       this.insertFront({events: "News"});
+    }
+
+    if (config("user_animation_commands_enabled") === "true") {
+      // Map simple keywords to available animation filenames
+      const keywordToAnimation: { [key: string]: string } = {
+        'dance': 'dance.vrma',
+        'spin': 'spin.vrma',
+        'shoot': 'shoot.vrma',
+        'greeting': 'greeting.vrma',
+        'hello': 'greeting.vrma',
+        'hi': 'greeting.vrma',
+        'idle': 'idle_loop.vrma',
+        'pose': 'modelPose.vrma',
+        'model pose': 'modelPose.vrma',
+        'peace sign': 'peaceSign.vrma',
+        'peace': 'peaceSign.vrma',
+        'squat': 'squat.vrma',
+        'full body': 'showFullBody.vrma',
+        'show full body': 'showFullBody.vrma',
+      };
+
+      let matchedAnimation: string | null = null;
+      for (const key of Object.keys(keywordToAnimation)) {
+        if (lower.includes(key)) {
+          matchedAnimation = keywordToAnimation[key];
+          break;
+        }
+      }
+
+      if (matchedAnimation) {
+        console.log("Triggering user-requested animation:", matchedAnimation);
+        this.insertFront({ events: "VRMA", animation: `/animations/${matchedAnimation}` });
+      }
     }
 
     // Re-enqueue subconcious event after get the user input (1 Subconcious events per idle cycle)
